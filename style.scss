@@ -1,0 +1,147 @@
+// https://gitlab.gnome.org/GNOME/gtk/-/blob/gtk-3-24/gtk/theme/Adwaita/_colors-public.scss
+$fg-color: #FFFFFF;
+$bg-color: #FF0000;
+
+window.Bar {
+  background-color: rgba(9,9,9,0.0);
+  color: $fg-color;
+
+  > centerbox {
+    background: transparent;
+    border-radius: 0px;
+    margin: 0px;
+  }
+  levelbar {
+  }
+  block.filled {
+//    border-radius: 8px;
+    border-bottom-right-radius: 8px;
+    border-top-right-radius: 8px;
+    margin: 4px 0px;
+  }
+  block.empty {
+    border-radius: 8px;
+    margin: 4px 0px;
+  }
+
+  button.bar, menubutton.bar button{
+    background-color: rgba(100,0,0,0.0);
+    border-radius: 0px;
+    margin: 0px;
+    padding: 0px 3px;
+    font-weight: normal;
+  }
+  /*.test {
+    background-color: rgba(255,0,0,1.0);
+  }*/
+  button.bar:hover, menubutton.bar button:hover {
+    background-color: rgba(255,255,255,0.1);
+  }
+  .island, button.island{
+    background-color: rgba(9,9,9,0.5);
+    border-style: solid;
+    border-color: rgba(255,255,255,0.2);
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-right-width: 0px;
+    border-left-width: 0px;
+    padding-left: 5px;
+    border-radius: 16px;
+    button {
+      border-radius: 16px;
+    }
+  }
+  button.island {
+    padding: 0px 5px;
+  }
+  button.island:hover {
+    background-color: rgba(9,9,9,0.65);
+  }
+  button.island_right {
+    border-bottom-right-radius: 16px;
+    border-top-right-radius: 16px;
+  }
+  button.island_left {
+    border-bottom-left-radius: 16px;
+    border-top-left-radius: 16px;
+  }
+  button.active {
+    border-color: rgba(255,0,0,0.7);
+    border-left-width: 1px;
+    border-right-width: 1px;
+    padding: 0px 12px;
+  }
+  menubutton button.popover, menubutton menubutton.popover button {
+    border-radius: 18px;
+    padding-right: 10px;
+    padding-left: 5px;
+  }
+  menubutton menubutton button box contents{
+    background-color: rgba(0,0,0,0.0);
+    padding-top: 0px;
+    padding: 0px;
+    margin: 0px;
+    border: none;
+  }
+  popover contents {
+    background-color: rgba(9,9,9,0.8);
+    color: $fg-color;
+    border-color: rgba(255,255,255,0.2);
+    border-radius: 15px;
+    padding: 5px;
+    separator {
+      margin: 3px;
+    }
+  }
+  .rotate {
+    transform: rotate(90deg);
+  }
+}
+window.Popup {
+  background-color: rgba(9,9,9,0.8);
+  color: $fg-color;
+  border-radius: 10px;
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(255,255,255,0.2);
+  margin: 5px;
+  padding: 3px;
+  separator {
+    margin: 3px;
+  }
+  button {
+    margin: 3px;
+    padding: 2px;
+    font-weight: normal;
+    min-width: 70px;
+    background-color: rgba(55,55,55,0.3);
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-style: solid;
+    border-color: rgba(255,255,255,0.1);
+  }
+  button:hover {
+    background-color: rgba(55,55,55,0.5);
+  }
+  label {
+    margin: 9px;
+  }
+  button label{
+    margin: 0px;
+  }
+}
+window.Notifications {
+  background: transparent;
+  .Notification {
+    background-color: rgba(9,9,9,0.8);
+    border-radius: 15px;
+    padding: 7px;
+    margin: 3px;
+    border-style: solid;
+    border-color: rgba(255,255,255,0.2);
+    border-width: 1px;
+  }
+  .title {
+    font-weight: bold;
+  }
+}
