@@ -142,18 +142,16 @@ function Network(){
 			  	return arr.filter((ap) => !!ap.ssid).sort((a,b) => b.strength - a.strength)
 			  }
 			  return (
-				  <menubutton class="bar" visible={createBinding(wlan, "enabled")} >
+				  <menubutton class="bar" visible={true} >
 				   <image iconName={createBinding(wlan, "icon_name")} />
 				   <popover has-arrow={false} class="bar">
 				   <box orientation={Gtk.Orientation.VERTICAL}>
-				    <button class="popover" onClicked={() => console.log(1)}>
 				    <box spacing={4}>
 				     <image iconName={createBinding(wlan, "icon_name")} />
-				     <label label={createBinding(wlan, "ssid")} />
 				     <label label = {"(2,4 GHz)"} visible = {createBinding(wlan, "frequency",)((freq) => freq < 3000)} />
 				     <label label = {"(5 GHz)"} visible = {createBinding(wlan, "frequency",)((freq) => freq > 3000)} />
+				     <switch active = {createBinding(wlan, "enabled")} onNotifyActive = {() => console.log(1)} />
 				    </box>
-				    </button>
 				    <Gtk.Separator />
 				    <box orientation={Gtk.Orientation.VERTICAL}>
 				     <For each={createBinding(wlan, "accessPoints")(sorted)}>
@@ -232,13 +230,13 @@ function Menu(){
 		  <ListButton icon={"system-shutdown-symbolic"} label={"Shutdown"} onClick={
 			  () => showPopup(() => execAsync("hyprshutdown -p shutdown now").catch((err) => console.log(err)), "The system will shut down")}/>
 		  <ListButton icon={"system-reboot-symbolic"} label={"Reboot"} onClick={
-			  () => showPopup(() => execAsync("hyprshutdown -p systemctl reboot").catch((err) => console.log(err)), "The system will reboot")}/>
+			  () => showPopup(() => execAsync(["bash", "-c", "systemctl reboot"]).catch((err) => console.log(err)), "The system will reboot")}/>
 		  <ListButton icon={"weather-clear-night-symbolic"} label={"Suspend"} onClick={
-			  () => execAsync("loginctl lock-session && systemctl suspend").catch((err) => console.log(err))}/>
+			  () => execAsync(["bash", "-c", "loginctl lock-session && systemctl suspend"]).catch((err) => console.log(err))}/>
 		  <ListButton icon={"system-log-out-symbolic"} label={"Exit hyprland"} onClick={
-			  () => showPopup(() => execAsync("hyprshutdown").catch((err) => console.log(err)), "You'll probably lose everything")} />
+			  () => showPopup(() => execAsync(["bash", "-c", "hyprshutdown"]).catch((err) => console.log(err)), "You'll probably lose everything")} />
 		  <ListButton icon={"system-lock-screen-symbolic"} label={"Lock"} onClick={
-			  () => execAsync("loginctl lock-session").catch((err) => console.log(err))} />
+			  () => execAsync(["bash", "-c", "hyprlock"]).catch((err) => console.log(err))} />
 		  </box>
 		 </popover>
 		</menubutton>
@@ -310,6 +308,14 @@ function Taskbar() {
 	const sorted = (arr: Array<AstalHyprland.Workspace>) => {
 		return arr.filter((a) => !a.name.includes("special")).sort((a,b) => a.name - b.name)
 	}
+	const filtered = (arr: Array<AstalHyprland.Client>) => {
+		let index=0
+		while(index < arr.length){
+			arr=arr.filter((a) => a.class!==arr[index].class || a===arr[index])
+			index=index+1
+		}
+		return arr
+	}
 	const apps = new AstalApps.Apps()
 	const icon = (name: String) => {
 		if(name=="Spotify"){
@@ -363,7 +369,7 @@ function Taskbar() {
 			 <button onClicked = {() => workspace.focus()} class={active()}>
 			 <box orientation = {Gtk.Orientation.HORIZONTAL} spacing = {spacing()}>
 			 <label label={workspace.name} />
-			 <For each={createBinding(workspace, "clients")}>
+			 <For each={createBinding(workspace, "clients")(filtered)}>
 			 {(client: AstalHyprland.Client) => {
 				 const [app] = apps.exact_query(client.class)
 				 return (
