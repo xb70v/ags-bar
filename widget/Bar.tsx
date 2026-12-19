@@ -9,7 +9,6 @@ import UDisks from "gi://UDisks"
 import AstalNetwork from "gi://AstalNetwork"
 import AstalBattery from "gi://AstalBattery"
 import AstalWp from "gi://AstalWp"
-import AstalHyprland from "gi://AstalHyprland"
 import AstalMpris from "gi://AstalMpris"
 import AstalApps from "gi://AstalApps"
 import AstalTray from "gi://AstalTray"
@@ -17,6 +16,9 @@ import AstalBluetooth from "gi://AstalBluetooth"
 import AstalPowerProfiles from "gi://AstalPowerProfiles"
 import Pango from "gi://Pango"
 import Adw from "gi://Adw"
+
+import Taskbar from "./modules/Taskbar.tsx"
+import Network from "./modules/Network.tsx"
 
 
 export default function Bar({gdkmonitor}: {gdkmonitor: Gdk.Monitor}) {
@@ -57,6 +59,7 @@ export default function Bar({gdkmonitor}: {gdkmonitor: Gdk.Monitor}) {
     </window>
   )
 }
+
 function Batt(){
 	const battery = AstalBattery.get_default()
 	const level = createBinding(battery, "percentage")((p) => String(Math.floor(p*100)))
@@ -76,6 +79,7 @@ function Batt(){
 		</menubutton>
 	)
 }
+
 function Clock(){
 	const time=createPoll("", 100, () => {
 		return GLib.DateTime.new_now_local().format("%H:%M")!
@@ -97,6 +101,7 @@ function Clock(){
 		</menubutton>
 	)
 }
+
 function BattMenu(){
 	const battery = AstalBattery.get_default()
 	const rate = createBinding(battery, "energy-rate")((p) => String(Math.round(p))+"W")
@@ -123,63 +128,7 @@ function BattMenu(){
 		</box>
 	)
 }
-function Network(){
-	const network = AstalNetwork.get_default()
-	const wlan = createBinding(network, "Wifi")
 
-	async function connect(ap: AstalNetwork.AccessPoint) {
-		try {
-			await execAsync("nmcli d wifi connect "+ap.bssid)
-		} catch (error) {
-			console.error(error)
-		}
-	}
-	return(
-		<box>
-		 <With value={wlan}>
-		  {(wlan) => {
-			  const sorted = (arr: Array<AstalNetwork.AccessPoint>) => {
-			  	return arr.filter((ap) => !!ap.ssid).sort((a,b) => b.strength - a.strength)
-			  }
-			  return (
-				  <menubutton class="bar" visible={true} >
-				   <image iconName={createBinding(wlan, "icon_name")} />
-				   <popover has-arrow={false} class="bar">
-				   <box orientation={Gtk.Orientation.VERTICAL}>
-				    <box spacing={4}>
-				     <image iconName={createBinding(wlan, "icon_name")} />
-				     <label label = {"(2,4 GHz)"} visible = {createBinding(wlan, "frequency",)((freq) => freq < 3000)} />
-				     <label label = {"(5 GHz)"} visible = {createBinding(wlan, "frequency",)((freq) => freq > 3000)} />
-				     <switch active = {createBinding(wlan, "enabled")} onNotifyActive = {() => console.log(1)} />
-				    </box>
-				    <Gtk.Separator />
-				    <box orientation={Gtk.Orientation.VERTICAL}>
-				     <For each={createBinding(wlan, "accessPoints")(sorted)}>
-				      {(ap: AstalNetwork.AccessPoint) => (
-					      <button class="popover" onClicked={() => connect(ap)}
-					      visible={createBinding(wlan, "activeAccessPoint",)((active) => active !==ap)}>
-					      <box spacing = {4}>
-					       <image iconName = {createBinding(ap, "iconName")} />
-					       <label label = {createBinding(ap, "ssid")} />
-					       <label label = {"(2,4 GHz)"} visible = {createBinding(ap, "frequency",)((freq) => freq < 3000)} />
-					       <label label = {"(5 GHz)"} visible = {createBinding(ap, "frequency",)((freq) => freq > 3000)} />
-					       <image
-					        iconName = "object-select-symbolic"
-						visible = {createBinding(wlan, "activeAccessPoint",)((active) => active === ap)}
-						/>
-					      </box>
-					      </button>
-				      )}
-			 	    </For>
-				    </box>
-				   </box>
-				   </popover>
-				  </menubutton>
-			  )}}
-		 </With>
-		</box>
-	)
-}
 let window: Astal.Window | null = null
 function showPopup(action: () => void, text: String){
 	if(window){
@@ -300,90 +249,6 @@ function Speaker(){
 				 </popover>
 				</menubutton>
 			)}}
-		</With>
-	)
-}
-function Taskbar() {
-	const hyprland=AstalHyprland.get_default()
-	const sorted = (arr: Array<AstalHyprland.Workspace>) => {
-		return arr.filter((a) => !a.name.includes("special")).sort((a,b) => a.name - b.name)
-	}
-	const filtered = (arr: Array<AstalHyprland.Client>) => {
-		let index=0
-		while(index < arr.length){
-			arr=arr.filter((a) => a.class!==arr[index].class || a===arr[index])
-			index=index+1
-		}
-		return arr
-	}
-	const apps = new AstalApps.Apps()
-	const icon = (name: String) => {
-		if(name=="Spotify"){
-			return "spotify-launcher"
-		}else if(name=="thunar"){
-			return "inode-directory"
-		}else if(name=="naps2"){
-			return "scanner"
-		}else if(name=="dev.aylur.icon-browser"){
-			return "application-x-executable"
-		}else if(name=="org.darktable.darktable"){
-			return "darktable"
-		}else if(name=="resolve"){
-			return "DaVinci-Resolve"
-		}else if(name=="blueman-manager"){
-			return "blueman"
-		}else if(name=="blueman-adapters"){
-			return "blueman-device"
-		}else if(name=="md.obsidian.Obsidian"){
-			return "obsidian"
-		}else if(name=="nm-connection-editor"){
-			return "preferences-system-network"
-		}else{
-			return name
-		}
-	}
-	const activeWorkspace=createBinding(hyprland, "focused-workspace")
-
-
-	return (
-		<With value={activeWorkspace}>
-		{(activeWorkspace) => activeWorkspace && (
-		<box spacing="3">
-		 <For each={createBinding(hyprland, "workspaces")(sorted)}>
-		 {(workspace: AstalHyprland.Workspace) => {
-			 const active=() => {
-				 if(workspace.name==activeWorkspace.name){
-					 return "active island island_left island_right bar"
-				 }else{
-					 return "island island_left island_right bar"
-				 }
-			 }
-			 const spacing=() => {
-				 if(workspace.name==activeWorkspace.name){
-					 return 5
-				 }else{
-					 return 3
-				 }
-			 }
-			 return (
-			 <button onClicked = {() => workspace.focus()} class={active()}>
-			 <box orientation = {Gtk.Orientation.HORIZONTAL} spacing = {spacing()}>
-			 <label label={workspace.name} />
-			 <For each={createBinding(workspace, "clients")(filtered)}>
-			 {(client: AstalHyprland.Client) => {
-				 const [app] = apps.exact_query(client.class)
-				 return (
-				 <box>
-				 <image iconName = {createBinding(client, "class")(icon)}/>
-				 </box>
-			 )}}
-			 </For>
-			 </box>
-			 </button>
-		 )}}
-		 </For>
-		</box>
-		)}
 		</With>
 	)
 }

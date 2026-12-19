@@ -5,6 +5,7 @@ import Bar from "./widget/Bar"
 import Notifications from "./widget/Notifications"
 
 app.start({
+  gtkTheme: "Materia",
   css: style,
   main() {
 	  const monitors = createBinding(app, "monitors")

@@ -26,9 +26,10 @@ window.Bar {
 
   button.bar, menubutton.bar button{
     background-color: rgba(100,0,0,0.0);
-    border-radius: 12px;
-    margin: 0px;
-    padding: 0px 3px;
+    box-shadow: 0px 0px;
+    border-radius: 20px;
+    margin: 0px 1px;
+    padding: 0px 4px;
     font-weight: normal;
   }
   /*.test {
@@ -38,7 +39,7 @@ window.Bar {
     background-color: rgba(255,255,255,0.1);
   }
   .island, button.island{
-    background-color: rgba(9,9,9,0.5);
+    background-color: rgba(9,9,9,0.4);
     border-style: solid;
     border-color: rgba(255,255,255,0.2);
     border-top-width: 1px;
@@ -51,7 +52,7 @@ window.Bar {
       border-radius: 16px;
     }
   }
-  button.island {
+  .island {
     padding: 0px 5px;
   }
   button.island:hover {
@@ -65,8 +66,9 @@ window.Bar {
     border-bottom-left-radius: 16px;
     border-top-left-radius: 16px;
   }
-  button.active {
-    border-color: rgba(255,0,0,0.7);
+  .active {
+    border-color: rgba(255,255,255,0.55);
+    background-color: rgba(9,9,9,0.55);
     border-left-width: 1px;
     border-right-width: 1px;
     padding: 0px 12px;
