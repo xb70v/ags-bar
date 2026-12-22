@@ -35,6 +35,9 @@ window.Bar {
   /*.test {
     background-color: rgba(255,0,0,1.0);
   }*/
+  slider {
+    //min-height: 30px;
+  }
   button.bar:hover, menubutton.bar button:hover {
     background-color: rgba(255,255,255,0.1);
   }
@@ -132,7 +135,7 @@ window.Popup {
     margin: 0px;
   }
 }
-window.Notifications {
+window.Notification {
   background: transparent;
   .Notification {
     background-color: rgba(9,9,9,0.8);

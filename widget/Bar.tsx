@@ -5,12 +5,7 @@ import { execAsync } from "ags/process"
 import { createPoll } from "ags/time"
 import { For, With, createBinding, createState, onCleanup } from "ags"
 import Gio from "gi://Gio"
-import UDisks from "gi://UDisks"
-import AstalNetwork from "gi://AstalNetwork"
 import AstalBattery from "gi://AstalBattery"
-import AstalWp from "gi://AstalWp"
-import AstalMpris from "gi://AstalMpris"
-import AstalApps from "gi://AstalApps"
 import AstalTray from "gi://AstalTray"
 import AstalBluetooth from "gi://AstalBluetooth"
 import AstalPowerProfiles from "gi://AstalPowerProfiles"
@@ -19,6 +14,8 @@ import Adw from "gi://Adw"
 
 import Taskbar from "./modules/Taskbar.tsx"
 import Network from "./modules/Network.tsx"
+import Speaker from "./modules/Speaker.tsx"
+import Players from "./modules/Players.tsx"
 
 
 export default function Bar({gdkmonitor}: {gdkmonitor: Gdk.Monitor}) {
@@ -191,109 +188,7 @@ function Menu(){
 		</menubutton>
 	)
 }
-function Speaker(){
-	const wp = AstalWp.get_default()!
-	const audio = createBinding(wp, "audio")
 
-	return (
-		<With value={audio}>
-		{(audio) => {
-			const streams=createBinding(audio, "streams")
-			const speaker=audio.get_default_speaker()
-			const volume = createBinding(speaker, "volume")
-			const b=(bo) => {
-				if(bo) return false
-				return true
-			}
-			let i=0.8
-			const s =() => i
-			return(
-				<menubutton class="bar" visible={createBinding(speaker, "mute")((s)=> !s)}>
-				 <image iconName={createBinding(speaker, "volumeIcon")} />
-				 <popover has-arrow={false} class="bar">
-				 <box orientation={Gtk.Orientation.VERTICAL}>
-				  <box>
-				   <image iconName={createBinding(speaker, "volumeIcon")} />
-				   <slider
-				   widthRequest={200}
-				   onChangeValue={({value}) => {
-					   speaker.set_volume(value)
-					   console.log(67)
-				   }}
-				   />
-				  </box>
-				<slider widthRequest={100} focusable={true} canFocus={true} onRealize={self => {
-					self.value=speaker.volume
-					speaker.connect("notify::volume", () => {
-						if(!self.dragging) self.value=speaker.volume
-					})
-				}}
-				onChangeValue={({value}) => {
-					console.log(speaker.volume+"  :1")
-					speaker.volume=value
-					console.log(speaker.volume+"  :2")
-				}} />
-				  <slider widthRequest={200} />
-				  <button onClicked={() => speaker.set_volume(0.5)} class="popover">
-				   <label label="welij" />
-				  </button>
-				  <For each={streams}>
-				  {(stream: AstalWp.Stream) => stream && (
-					  <box>
-					   <image iconName={createBinding(stream, "icon")} />
-					   <label label={createBinding(stream, "name")} />
-					  </box>
-				  )}
-				  </For>
-				 </box>
-				 </popover>
-				</menubutton>
-			)}}
-		</With>
-	)
-}
-function Players() {
-	const mpris = AstalMpris.get_default()
-	const apps = new AstalApps.Apps()
-	const players = createBinding(mpris, "players")
-
-	return (
-		<Adw.Clamp maximumSize={500}>
-		<box spacing = {8}>
-		 <For each={players}>
-		    {(player) => {
-			    const [app] = apps.exact_query(player.entry)
-			    return (
-				    <Adw.Clamp maximumSize={270}>
-				    <box class="island">
-				     <button onClicked={() => console.log("clicked")} class="bar">
-				      <box spacing={3}>
-				       <image file={createBinding(player, "coverArt")} />
-				       <label label={createBinding(player, "title")} ellipsize={Pango.EllipsizeMode.END}/>
-				       <label label={player.entry} visible={false} />
-				      </box>
-				     </button>
-				     <button onClicked={() => {player.play_pause()}} visible={createBinding(player, "can-control")}
-				     class="bar">
-				     <box>
-				      <image iconName={"media-playback-start-symbolic"}
-				      visible={createBinding(player, "playbackStatus")((s) => s!==AstalMpris.PlaybackStatus.PLAYING)}/>
-				      <image iconName={"media-playback-pause-symbolic"}
-				      visible={createBinding(player, "playbackStatus")((s) => s===AstalMpris.PlaybackStatus.PLAYING)}/>
-				     </box>
-				     </button>
-				     <button onClicked={() => {player.next()}} visible={createBinding(player, "can-go-next")} class="bar">
-				      <image iconName={"media-skip-forward-symbolic"}/>
-				     </button>
-				    </box>
-				    </Adw.Clamp>
-			    )
-		    }}
-		 </For>
-		</box>
-		</Adw.Clamp>
-	)
-}
 
 function Tray() {
 	const tray = AstalTray.get_default()
